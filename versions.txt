@@ -1,3 +1,5 @@
 tf-a 20d0584ebeb0372f0081cbc32e71b2164e8c74e7
 u-boot 8ea02c99391d2d922810065206721ead2863f075
 linux 8a2c81ec1f9981bca3dfb6bede854fb71bb3683f
+host-gcc aarch64-linux-gnu-gcc (GCC) 15.2.1 20250808 (Red Hat Cross 15.2.1-1)
+buildroot 2026.08
