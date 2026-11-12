@@ -1,0 +1,38 @@
+From 5d4ffb8f6bace8706054c1c99de32461600adcd8 Mon Sep 17 00:00:00 2001
+From: mizuho <okabe@noreply.codeberg.org>
+Date: Thu, 12 Nov 2026 10:56:32 +0530
+Subject: [PATCH] mmc: pwrseq_simple: fall back to GPIO when reset core has no
+ reset-gpio support
+
+---
+ drivers/mmc/core/pwrseq_simple.c | 14 +++++++++++---
+ 1 file changed, 11 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/mmc/core/pwrseq_simple.c b/drivers/mmc/core/pwrseq_simple.c
+index 4b47e6c3b..60d91e47e 100644
+--- a/drivers/mmc/core/pwrseq_simple.c
++++ b/drivers/mmc/core/pwrseq_simple.c
+@@ -137,9 +137,17 @@ static int mmc_pwrseq_simple_probe(struct platform_device *pdev)
+ 	ngpio = of_count_phandle_with_args(dev->of_node, "reset-gpios", "#gpio-cells");
+ 	if (ngpio == 1) {
+ 		pwrseq->reset_ctrl = devm_reset_control_get_optional_shared(dev, NULL);
+-		if (IS_ERR(pwrseq->reset_ctrl))
+-			return dev_err_probe(dev, PTR_ERR(pwrseq->reset_ctrl),
+-					     "reset control not ready\n");
++		if (IS_ERR(pwrseq->reset_ctrl)) {
++			/*
++			 * The reset core cannot wrap every GPIO provider (for
++			 * example #gpio-cells = <3> on Allwinner). Fall back to
++			 * plain GPIO handling below instead of failing the probe.
++			 */
++			if (PTR_ERR(pwrseq->reset_ctrl) != -ENOENT)
++				return dev_err_probe(dev, PTR_ERR(pwrseq->reset_ctrl),
++						    "reset control not ready\n");
++			pwrseq->reset_ctrl = NULL;
++		}
+ 	}
+ 
+ 	/*
+-- 
+2.56.0
+
