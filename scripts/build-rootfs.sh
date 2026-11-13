@@ -21,3 +21,5 @@ echo "BR2_TARGET_GENERIC_ROOT_PASSWD=\"$ROOT_PASSWORD\"" >> out/buildroot_defcon
 make -C "$BR_DIR" O="$O" BR2_DEFCONFIG="$PWD/out/buildroot_defconfig.tmp" defconfig
 make -C "$BR_DIR" O="$O" -j"$(nproc)"
 cp "$O/images/rootfs.cpio.gz" out/boot/
+
+cp "$O/images/rootfs.tar" out/boot/
